@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedCare PMS</title>
+   <link rel="stylesheet" href="styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+</head>
+<body>
+  <div id="navbar"></div>
+  <div class="container py-4">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card p-4">
+          <h4>Add New Patient</h4>
+          <form id="addPatientForm">
+            <input class="form-control mb-2" placeholder="PID" name="PID" required>
+            <input class="form-control mb-2" placeholder="First Name" name="FirstName" required>
+            <input class="form-control mb-2" placeholder="Last Name" name="LastName" required>
+            <input class="form-control mb-2" placeholder="Email" name="Email" required>
+            <input class="form-control mb-2" placeholder="Near City" name="NearCity">
+            <input class="form-control mb-2" placeholder="Doctor" name="Doctor">
+            <input class="form-control mb-2" placeholder="Guardian" name="Guardian">
+            <input class="form-control mb-2" placeholder="Medical Conditions (comma separated)" name="MedicalConditions">
+            <input class="form-control mb-2" placeholder="Medications (comma separated)" name="Medications">
+            <input class="form-control mb-2" placeholder="Allergies (comma separated)" name="Allergies">
+            <input class="form-control mb-2" placeholder="Status" name="Status">
+            <input class="form-control mb-3" placeholder="Last Visit Date (YYYY-MM-DD)" name="LastVisitDate">
+            <button type="submit" class="btn btn-primary w-100">➕ Add Patient</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card p-4">
+          <h4>📋 View All Patients</h4>
+          <button id="loadPatients" class="btn btn-secondary mb-3 w-100">📤 Load Patients</button>
+          <ul id="patientList" class="list-group"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $('#navbar').load('navbar.html');
+    $('#addPatientForm').submit(function (e) {
+      e.preventDefault();
+      const formData = $(this).serializeArray();
+      const data = {};
+      formData.forEach(item => {
+        if (["MedicalConditions", "Medications", "Allergies"].includes(item.name)) {
+          data[item.name] = item.value.split(',').map(s => s.trim());
+        } else {
+          data[item.name] = item.value;
+        }
+      });
+
+      $.ajax({
+        url: '/api/patients/add',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: () => {
+          alert('✅ Patient added successfully!');
+          $('#addPatientForm')[0].reset();
+        },
+        error: () => alert('❌ Error adding patient.')
+      });
+    });
+
+    $('#loadPatients').click(() => {
+      $.get('/api/patients/all', data => {
+        $('#patientList').empty();
+        data.forEach(p => {
+          $('#patientList').append(`<li class="list-group-item">${p.PID}: ${p.FirstName} ${p.LastName}</li>`);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
